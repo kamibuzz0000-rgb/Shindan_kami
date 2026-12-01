@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>神バズっ！守護神診断</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #fefce8 45%, #fef3c7 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    /* スムーズなフェード・スライドアニメーション */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fefce8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #fcd34d;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- ヘッダー -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-2">
+    <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none text-left">
+      <span class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-400 via-amber-400 to-amber-500 shadow-md shadow-amber-300/60 flex items-center justify-center text-white text-sm font-bold shrink-0 group-hover:scale-105 transition-transform">
+        ✦
+      </span>
+      <span class="font-extrabold text-sm sm:text-base tracking-tight text-slate-800 group-hover:text-amber-700 transition-colors">
+        神バズっ！守護神診断
+      </span>
+    </button>
+
+    <button onclick="openEncyclopedia()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-amber-700 font-bold text-xs sm:text-sm shadow-sm shadow-amber-200/70 border border-amber-200/80 hover:border-amber-400 transition-all active:scale-95 shrink-0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      <span>全8神図鑑</span>
+    </button>
+  </header>
+
+  <!-- メインコンテナ -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-4 sm:py-8 flex flex-col justify-center">
+    <div id="app-container" class="w-full"></div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="w-full py-5 text-center text-xs text-amber-900/60 font-medium">
+    全8柱対応・守護神相性診断システム
+  </footer>
+
+  <!-- 全8神図鑑モーダル -->
+  <div id="encyclopedia-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+    <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-amber-200/80 flex flex-col overflow-hidden animate-fade-up">
+      <!-- モーダルヘッダー -->
+      <div class="px-5 sm:px-7 py-4 sm:py-5 bg-gradient-to-r from-white via-yellow-50 to-amber-50 border-b border-amber-100 flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-amber-600 shrink-0" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>登場守護神図鑑（全8柱）</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
+            天動界に座す8柱の個性豊かな守護神と担当インフルエンサーの一覧
+          </p>
+        </div>
+        <button onclick="closeEncyclopedia()" class="w-9 h-9 rounded-full bg-white hover:bg-amber-100 text-slate-500 hover:text-amber-700 flex items-center justify-center shadow-sm border border-amber-100 transition-colors shrink-0" aria-label="閉じる">
+          ✕
+        </button>
+      </div>
+
+      <!-- モーダルリスト本体 -->
+      <div id="encyclopedia-list" class="p-4 sm:p-6 overflow-y-auto space-y-4 bg-amber-50/20">
+        <!-- JSで描画 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toast-message" class="px-5 py-3 rounded-full bg-slate-800/95 text-white text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true">
+        <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/>
+      </svg>
+      <span>コピーしました！</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 全8柱の守護神データ定義（指定内容に完全準拠）
+    // ==========================================
+    const GUARDIANS = [
+      {
+        id: 'amaterasu',
+        no: 1,
+        name: 'アマテラス',
+        enName: 'AMATERASU',
+        image: './images/amaterasu.png',
+        catchphrase: '一筋の光からすべてを見通す太陽の最高神',
+        color: '#f59e0b', // Amber Gold
+        lightBg: '#fffbeb',
+        borderCol: '#fde68a',
+        tags: ['#物腰柔らか＆真面目', '#千里眼の太陽神', '#有難い微笑み固定', '#怒らせたら多分怖い'],
+        influencer: {
+          name: 'ひにゃたる、ヒノワ',
+          title: '全国遠征サブカル妹 ＆ 大食い食べ歩き兄',
+          svg: `<div class="flex items-center justify-center gap-1 w-full h-full px-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 shrink-0"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 shrink-0"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          </div>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+        activityTitle: '天動界の最高職務 ＆ 外界の観測',
+        activity: '偉いポジションなので、すごい多忙な仕事をしている。時々外界を見るのが好き',
+        personality: '物腰柔らかで明るい。外向的ではあるが、繊細なひと。太陽神ということで、自分の役職に責任感をもっている真面目タイプ。責任感のない、粗暴に力を使っている奴が大嫌い。特に弟。岩戸引きこもり事件以降、舐められないように表情が有難い微笑みで固定されてる。怒らせたら多分怖い人みたいな雰囲気。恐ろしく目がいい。シェルターの中だろうが小石のすき間だろうが、そこに一筋でも光が通れば、すべて見えている。',
+        compatibility: '真面目に物事へ取り組み、細かな気配りや責任感を大切にするあなたにはアマテラスが最高の守護神！一筋の光さえあればすべてを見通す圧倒的な眼力で、あなたの努力を天動界からしっかり見守り、明るく照らし続けてくれます。'
+      },
+      {
+        id: 'freyr',
+        no: 2,
+        name: 'フレイ',
+        enName: 'FREYR',
+        image: './images/freyr.png',
+        catchphrase: 'おしゃべりが止まらないたおやかな物語収集神',
+        color: '#16a34a', // Green
+        lightBg: '#f0fdf4',
+        borderCol: '#bbf7d0',
+        tags: ['#たおやかおしゃべり', '#沼ったら逃げられない', '#絵本のネタ集め', '#人使いが荒い'],
+        influencer: {
+          name: 'エミール',
+          title: '品格とギャップの穏やか絵本作家',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 22V4"/><path d="M12 6c-2.5 0-4-1.5-4-3.5 2 0 4 1.5 4 3.5Z"/><path d="M12 6c2.5 0 4-1.5 4-3.5-2 0-4 1.5-4 3.5Z"/><path d="M12 11c-3 0-4.5-1.5-4.5-3.5 2.5 0 4.5 1.5 4.5 3.5Z"/><path d="M12 11c3 0 4.5-1.5 4.5-3.5-2.5 0-4.5 1.5-4.5 3.5Z"/><path d="M12 16c-3 0-4.5-1.5-4.5-3.5 2.5 0 4.5 1.5 4.5 3.5Z"/><path d="M12 16c3 0 4.5-1.5 4.5-3.5-2.5 0-4.5 1.5-4.5 3.5Z"/></svg>`,
+        activityTitle: '天動界での絵本のネタ集め ＆ 聞き込み調査',
+        activity: '絵本のネタ集め くだらない話から大きな事件までなんでも。観察してネタ集めするのも好きだけど基本的に人に話してもらう方が好き',
+        personality: 'おしゃべり好き、一見たおやか〜って感じなのでみんなおしゃべりに付き合うけど違和感を感じた時にはもう遅く、おしゃべりから逃れられない。人使いが荒い',
+        compatibility: '人と語らう時間や日常のちょっとした面白い出来事を大切にするあなたにはフレイがピッタリ！たおやかな雰囲気であなたの話に耳を傾けつつ、退屈する暇もないほど賑やかで豊かな日々へと導いてくれます。'
+      },
+      {
+        id: 'lakshmi',
+        no: 3,
+        name: 'ラクシュミー',
+        enName: 'LAKSHMI',
+        image: './images/lakshmi.png',
+        catchphrase: '頑張る人を撫でまわして褒める美と幸運の女神',
+        color: '#ec4899', // Pink
+        lightBg: '#fdf2f8',
+        borderCol: '#fbcfe8',
+        tags: ['#温和なお姉さん', '#褒め＆撫でまわし', '#マイペース移り気', '#美しいもの好き'],
+        influencer: {
+          name: 'リディヤ',
+          title: '幸せを紡ぐ器用なハンドメイド作家',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 4c-2.2 3-3.2 6-3.2 9 0 2.5 1.4 4.5 3.2 5.5 1.8-1 3.2-3 3.2-5.5 0-3-1-6-3.2-9Z"/><path d="M8.8 11C6.5 9.2 4 8.8 2.5 9.5c.3 3.2 2.2 6.2 5.8 7.5"/><path d="M15.2 11c2.3-1.8 4.8-2.2 6.3-.5-.3 3.2-2.2 6.2-5.8 7.5"/><path d="M4 18.5c2.5 1 5.2 1.2 8 0 2.8 1.2 5.5 1 8 0"/></svg>`,
+        activityTitle: '絶景スポット巡り ＆ 天界・下界の見回り',
+        activity: '美しいもの好きなので綺麗な花を眺めたり輝く水面を見つめてたりする。わりと飽き性なのでお気に入りスポットはコロコロ変わる。時々他の神だったり下界の人が困ってないか見回りに行く。',
+        personality: '温和で面倒見がいいお姉さん。結構マイペース。移り気な部分もある。頑張っている人が好きで、よく褒めるし撫でまわしてくる。',
+        compatibility: '日々コツコツ努力を重ねているあなたや、美しい景色・温かい優しさに癒やされたいあなたにはラクシュミーが最高の味方！見回りのついでにあなたの頑張りを見つけては、たっぷり褒めて幸運を授けてくれます。'
+      },
+      {
+        id: 'bastet',
+        no: 4,
+        name: 'バステト',
+        enName: 'BASTET',
+        image: './images/bastet.png',
+        catchphrase: '猫を愛でつつ実は面倒見がいい気ままな女神',
+        color: '#9333ea', // Purple
+        lightBg: '#faf5ff',
+        borderCol: '#e9d5ff',
+        tags: ['#マイペース＆昼寝', '#頼み事は断れない', '#猫クリエイター', '#昔の話はNG'],
+        influencer: {
+          name: 'クローニャ',
+          title: 'カリスマ自由人の猫カフェオーナー',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M12 5c-3.5 0-6 2-7.5 4.5L3 5l-1.5 5.5C1.5 16 6 20 12 20s10.5-4 10.5-9.5L21 5l-1.5 4.5C18 7 15.5 5 12 5z"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M4 13V5l4.2 3.2a8.5 8.5 0 0 1 7.6 0L20 5v8c0 4.4-3.6 7.5-8 7.5S4 17.4 4 13Z"/><circle cx="9.2" cy="12.5" r="0.8" fill="currentColor"/><circle cx="14.8" cy="12.5" r="0.8" fill="currentColor"/><path d="M10.8 15.2 12 16.2l1.2-1"/><path d="M2.5 13.5h2.5"/><path d="M19 13.5h2.5"/></svg>`,
+        activityTitle: 'お昼寝・猫創造 ＆ 神々や下界へのちょっかい',
+        activity: '落ち着く場所で寝たり、猫を作り出して愛でたり。他の神にちょっかいをかけに行くこともあれば下界の人口をいじくることも',
+        personality: 'マイペースで面倒事を嫌う。暇を持て余すのが好き。意外と人からの頼み事は断れないタイプなので、結果的に他の神たちの世話を見ている。昔は凶暴な虎の如く尖っていたが、年月を経て今の無害な性格になった。昔の話をされると怒る。',
+        compatibility: '自分のペースを大切にしながらも、つい周りの人の世話を焼いてしまうあなたにはバステトが運命の守護神！気ままなお昼寝と可愛い猫たちの癒やしを届けつつ、いざという時は頼もしくあなたを守ってくれます。'
+      },
+      {
+        id: 'houou',
+        no: 5,
+        name: '鳳凰',
+        enName: 'HOUOU',
+        image: './images/houou.png',
+        catchphrase: '気高く慈悲深い心で平和を紡ぐ聖なる瑞鳥',
+        color: '#dc2626', // Red
+        lightBg: '#fef2f2',
+        borderCol: '#fecaca',
+        tags: ['#気高い平和主義者', '#美しい癒やしの声', '#喧嘩の仲裁役', '#芯のある慈悲深さ'],
+        influencer: {
+          name: '羽妍（ユー・イェン）',
+          title: '頼れるお姉さん系美容クリエイター',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 20v-7"/><path d="M12 13c0-1.8 1.2-3 2.5-3 .8 0 1.5.5 1.5 1.2 0 .8-.8 1.3-1.8 1.3H12"/><path d="M12 5V2.5"/><path d="M8.5 6.5 6.5 4"/><path d="M15.5 6.5 17.5 4"/><path d="M5.5 10.5 3 9"/><path d="M18.5 10.5 21 9"/><path d="M6.5 15.5 4 16"/><path d="M17.5 15.5 20 16"/></svg>`,
+        activityTitle: '天界の平和見守り ＆ 仲裁・人助け',
+        activity: '天界が平和なら遠くから見守ったり、喧嘩の仲裁役。困っている人がいれば助けられずにはいられない。',
+        personality: '平和主義者、美しく気高く、慈悲深いがその本質は強く芯のある存在。美しい声で人の心を癒やす。',
+        compatibility: '周囲の調和を願い、困っている人を放っておけない優しい心と強い信念を持つあなたには鳳凰が理想的！その美しく気高い翼と癒やしの声で、あなたの心を穏やかに保ちながら正しい道へと導いてくれます。'
+      },
+      {
+        id: 'kirin',
+        no: 6,
+        name: '麒麟',
+        enName: 'KIRIN',
+        image: './images/kirin.png',
+        catchphrase: '花と動物を愛する礼儀正しき幸運の聖獣',
+        color: '#10b981', // Mint Green
+        lightBg: '#ecfdf5',
+        borderCol: '#a7f3d0',
+        tags: ['#穏やかで丁寧な敬語', '#花と動物が大好き', '#庭園ガーデニング', '#お散歩好き'],
+        influencer: {
+          name: 'ルイルイ',
+          title: '強運ポジティブのトレンド発信者',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M9 8V4L7 2.5"/><path d="M15 8V4l2-1.5"/><path d="M7.5 10.5 5 9l1 3.5"/><path d="M16.5 10.5 19 9l-1 3.5"/><path d="M7.5 10.5C7.5 8.5 9.5 7.5 12 7.5s4.5 1 4.5 3c0 3-1.2 6.5-2.5 8.5-.6 1-1.3 1.5-2 1.5s-1.4-.5-2-1.5c-1.3-2-2.5-5.5-2.5-8.5Z"/><circle cx="10.2" cy="12" r="0.7" fill="currentColor"/><circle cx="13.8" cy="12" r="0.7" fill="currentColor"/></svg>`,
+        activityTitle: '庭園での花育て・動物のお世話 ＆ お散歩',
+        activity: '自分の庭で花を育てたり動物の面倒を見たり。散歩するのも好き。',
+        personality: '穏やか、優しげ、動物や植物が好き。丁寧で敬語を使う。',
+        compatibility: '自然や小さな命を慈しみ、誠実で穏やかな日常を愛するあなたには麒麟が最高の守護神！丁寧な敬語で優しく寄り添い、あなたの日々に瑞々しい幸運と安らぎをもたらしてくれます。'
+      },
+      {
+        id: 'horus',
+        no: 7,
+        name: 'ホルス',
+        enName: 'HORUS',
+        image: './images/horus.png',
+        catchphrase: '大空を舞い自作ボドゲを愛する寡黙な天空神',
+        color: '#2563eb', // Blue
+        lightBg: '#eff6ff',
+        borderCol: '#bfdbfe',
+        tags: ['#寡黙で好奇心旺盛', '#自作ボードゲーム', '#大きな翼で大空へ', '#言葉足らずが愛おしい'],
+        influencer: {
+          name: 'シュン',
+          title: '圧倒的スキルの無口系ゲーマー',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M6 20v-4c0-5.5 3.5-9.5 8.5-9.5 2.5 0 4.5 1.3 5.5 3.2-1.5.2-2.7 1.1-3 2.5 1.5.4 2.2 1.6 1.8 3-1.2-.6-2.5-.5-3.8.3-1.5 1-2.5 2.6-2.5 4.5"/><circle cx="13" cy="10.5" r="0.9" fill="currentColor"/><path d="M9.5 13.5c1.5-.5 3-.2 4.2.7"/></svg>`,
+        activityTitle: '鳥たちの世話 ＆ オリジナルボードゲーム制作',
+        activity: '鳥たちの世話をしたり、自分で考えたルールでボードゲームを作っている。',
+        personality: '内向的で口下手なので自分からあまりしゃべらない、寡黙な性格。リアクションが少ないようにみえて好奇心は旺盛。大きな翼を広げて空を飛んだり、自作のボードゲームをやってくれるか他の神を誘ったりしているが、言葉足らずでうまく伝わらない事が多い。',
+        compatibility: '口数は少なくても豊かな好奇心とこだわりを秘めているあなたにはホルスがピッタリ！言葉を超えた直感と鋭い視点で、あなたの創作意欲や冒険心を大空の彼方まで大きく羽ばたかせてくれます。'
+      },
+      {
+        id: 'aphrodite',
+        no: 8,
+        name: 'アフロディーテ',
+        enName: 'APHRODITE',
+        image: './images/aphrodite.png',
+        catchphrase: '絶対的な美と愛を讃える気高き女神',
+        color: '#0ea5e9', // Light Blue
+        lightBg: '#f0f9ff',
+        borderCol: '#bae6fd',
+        tags: ['#絶対的な美の自信', '#誰にでもフラット', '#綺麗な心と愛が好き', '#ゆったりマイタイム'],
+        influencer: {
+          name: 'ティナフィ',
+          title: '世間を騒がす美のカリスマデザイナー',
+          svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>`
+        },
+        godSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 18.5s-4-2.6-4-5.4a2.2 2.2 0 0 1 4-1.2 2.2 2.2 0 0 1 4 1.2c0 2.8-4 5.4-4 5.4Z"/><path d="M8 11.5C5.8 9.2 3.2 8.2 1.8 8.8c.2 2.2 1.5 3.8 3.7 4.4-1.3.7-2 1.8-1.7 3 1.7.2 3.2-.5 4.2-1.7"/><path d="M16 11.5c2.2-2.3 4.8-3.3 6.2-2.7-.2 2.2-1.5 3.8-3.7 4.4 1.3.7 2 1.8 1.7 3-1.7.2-3.2-.5-4.2-1.7"/></svg>`,
+        activityTitle: '天動界での優雅な休息 ＆ 美の鑑賞',
+        activity: 'ただただ、ゆっくり過ごしている。',
+        personality: '自尊心が高く、自分の美に対して絶対的な自信がある。積極的な交流はないものの、誰に対してもフラットに話す。綺麗な心の持ち主や愛に満ちたもの、美しさの象徴となるものを好む。',
+        compatibility: '自分らしさを誇りに思い、純粋な愛や美しいものに心を動かされるあなたにはアフロディーテが運命の守護神！誰に対してもフラットな気品と絶対的な美のオーラで、あなたの内面と魅力をより一層輝かせてくれます。'
+      }
+    ];
+
+    // ==========================================
+    // 2. 7つの質問データ（全8柱の守護神に均等・自然に振り分け）
+    // ==========================================
+    const QUESTIONS = [
+      {
+        q: 'もし天動界で一日を過ごせるとしたら、どんな時間を過ごしたい？',
+        options: [
+          { label: '太陽のように責任ある仕事や外界の観察をテキパキこなす', scores: { amaterasu: 3, houou: 1 } },
+          { label: '美しい花や輝く水面を眺めたり、ただただ優雅にゆっくり過ごす', scores: { lakshmi: 3, aphrodite: 3 } },
+          { label: '自分の庭で植物や動物・鳥たちの世話をしながらお散歩する', scores: { kirin: 3, horus: 2 } },
+          { label: '落ち着く場所でお昼寝したり、面白そうな話やネタを集めて楽しむ', scores: { bastet: 3, freyr: 3 } }
+        ]
+      },
+      {
+        q: '周囲の人や仲間から、あなたはどんなタイプだと思われがち？',
+        options: [
+          { label: '物腰柔らかで真面目、いざという時は頼りになるリーダータイプ', scores: { amaterasu: 3, houou: 2 } },
+          { label: '穏やかで丁寧、または面倒見がよくてよく人を褒める優しい人', scores: { kirin: 3, lakshmi: 3 } },
+          { label: 'マイペースで自由人だけど、頼まれると断れず世話を焼いてしまう人', scores: { bastet: 3, freyr: 2 } },
+          { label: '口数は少なめ・マイペースだけど、自分なりのこだわりや美意識がある人', scores: { horus: 3, aphrodite: 3 } }
+        ]
+      },
+      {
+        q: 'あなたが「この神様、すごく魅力的…！」と心を惹かれるポイントは？',
+        options: [
+          { label: '一筋の光からすべてを見通す鋭い眼力と、気高く慈悲深い芯の強さ', scores: { amaterasu: 2, houou: 3 } },
+          { label: 'おしゃべりが止まらない親しみやすさや、猫を愛でる気ままな一面', scores: { freyr: 3, bastet: 2 } },
+          { label: '頑張る人を撫でまわして褒めてくれたり、敬語で優しく寄り添う温かさ', scores: { lakshmi: 3, kirin: 2 } },
+          { label: '言葉足らずだけど好奇心旺盛なところや、誰に対してもフラットな気品', scores: { horus: 3, aphrodite: 3 } }
+        ]
+      },
+      {
+        q: '誰かが困っていたり、意見がぶつかって揉めているとき、あなたはどうする？',
+        options: [
+          { label: '放っておけずに間へ入り、平和に収まるよう仲裁や手助けをする', scores: { houou: 3, lakshmi: 2 } },
+          { label: 'ルールや筋道を重んじ、全体の状況をしっかり見極めて対応する', scores: { amaterasu: 3, kirin: 1 } },
+          { label: '面倒だなと思いつつも、頼まれたら断れず結局世話を焼いてしまう', scores: { bastet: 3, freyr: 2 } },
+          { label: '誰に対してもフラットに接しつつ、自分なりの視点やアイデアで解決策を探る', scores: { aphrodite: 2, horus: 3 } }
+        ]
+      },
+      {
+        q: 'あなたが日常の中で「一番心が満たされる瞬間」はどれ？',
+        options: [
+          { label: '綺麗なものや愛に満ちたもの、美しい風景に触れているとき', scores: { aphrodite: 3, lakshmi: 2 } },
+          { label: '動物や鳥、草花など自然の生き物たちと穏やかに触れ合っているとき', scores: { kirin: 3, horus: 2, bastet: 1 } },
+          { label: 'くだらない話から大きな事件まで、誰かと楽しくおしゃべりしているとき', scores: { freyr: 3, amaterasu: 1 } },
+          { label: '自分の役割を全うしたあとや、周りのみんなが平和に笑顔でいるのを見たとき', scores: { amaterasu: 2, houou: 3 } }
+        ]
+      },
+      {
+        q: '趣味や遊びに没頭するときのあなたのスタイルは？',
+        options: [
+          { label: '自分でルールを考えたり、オリジナルの作品やゲームを作って楽しむ', scores: { horus: 3, freyr: 2 } },
+          { label: 'お気に入りスポットやブームがコロコロ変わる、好奇心・移り気スタイル', scores: { lakshmi: 3, bastet: 2 } },
+          { label: '庭づくりや観察など、毎日コツコツ丁寧に育てていくスタイル', scores: { kirin: 3, amaterasu: 2 } },
+          { label: '周りに流されず、自分が本当に美しい・心地よいと思うものだけを愛でる', scores: { aphrodite: 3, houou: 2 } }
+        ]
+      },
+      {
+        q: '守護神から授かるとしたら、どんなご加護が一番ほしい？',
+        options: [
+          { label: 'すべてを見通す鋭い洞察力と、困難に負けない揺るぎない強さ', scores: { amaterasu: 3, houou: 2 } },
+          { label: '素敵な物語や人とのご縁を引き寄せ、毎日が楽しくなるコミュニケーション運', scores: { freyr: 3, bastet: 2 } },
+          { label: '頑張りを認められて幸運が舞い込む、穏やかで優しい癒やしの運気', scores: { lakshmi: 2, kirin: 3 } },
+          { label: '自分だけの才能や独創性が輝き、愛と美しさに満たされる魅力アップ運', scores: { horus: 2, aphrodite: 3 } }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. 状態管理
+    // ==========================================
+    let currentScreen = 'start'; // 'start' | 'quiz' | 'result'
+    let currentQuestionIndex = 0;
+    let userAnswers = []; // 各質問の選択インデックス
+    let topGuardian = null;
+    let runnerUpGuardian = null;
+
+    // 守護神立ち絵画像（./images/守護神ID.png）＋未配置時用SVGフォールバック生成ヘルパー
+    function renderGuardianAvatar(god, svgScaleClass = '') {
+      return `
+        <img src="${god.image}" alt="${god.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display:none;" class="w-full h-full items-center justify-center text-white ${svgScaleClass}">
+          ${god.godSvg}
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. 画面遷移・診断ロジック
+    // ==========================================
+    function goHome() {
+      currentScreen = 'start';
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      renderCurrentScreen();
+    }
+
+    function startQuiz() {
+      currentScreen = 'quiz';
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      renderCurrentScreen();
+    }
+
+    function selectOption(optionIndex) {
+      userAnswers[currentQuestionIndex] = optionIndex;
+
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        currentQuestionIndex++;
+        renderCurrentScreen();
+      } else {
+        calculateResult();
+        currentScreen = 'result';
+        renderCurrentScreen();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function calculateResult() {
+      const totals = {};
+      GUARDIANS.forEach(g => {
+        totals[g.id] = 0;
+      });
+
+      userAnswers.forEach((optIdx, qIdx) => {
+        const chosen = QUESTIONS[qIdx].options[optIdx];
+        if (chosen && chosen.scores) {
+          Object.entries(chosen.scores).forEach(([godId, pts]) => {
+            totals[godId] = (totals[godId] || 0) + pts;
+          });
+        }
+      });
+
+      // スコア順にソート
+      const ranked = [...GUARDIANS].sort((a, b) => {
+        const diff = totals[b.id] - totals[a.id];
+        if (diff !== 0) return diff;
+        // 同点の場合は回答パターンのハッシュで自然にばらけさせる
+        const hash = userAnswers.reduce((acc, v, i) => acc + v * (i + 3), 0);
+        return ((a.no + hash) % 8) - ((b.no + hash) % 8);
+      });
+
+      topGuardian = ranked[0];
+      runnerUpGuardian = ranked[1];
+    }
+
+    // ==========================================
+    // 6. レンダリング関数
+    // ==========================================
+    function renderCurrentScreen() {
+      const container = document.getElementById('app-container');
+      if (currentScreen === 'start') {
+        container.innerHTML = renderStartScreen();
+      } else if (currentScreen === 'quiz') {
+        container.innerHTML = renderQuizScreen();
+      } else if (currentScreen === 'result') {
+        container.innerHTML = renderResultScreen();
+      }
+    }
+
+    // --- スタート画面 ---
+    function renderStartScreen() {
+      const miniIconsHtml = GUARDIANS.map(god => {
+        const avatarContent = renderGuardianAvatar(god);
+
+        return `
+          <div onclick="openEncyclopedia()" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-sm overflow-hidden transition-transform duration-200 group-hover:-translate-y-1 group-hover:shadow-md ring-2 ring-white" style="background-color: ${god.color};">
+              ${avatarContent}
+            </div>
+            <span class="text-[11px] sm:text-xs font-bold text-slate-600 group-hover:text-amber-700 truncate max-w-[76px] text-center">
+              ${god.name}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white/95 backdrop-blur-md rounded-[2rem] shadow-xl shadow-amber-200/60 border border-amber-100 px-5 py-8 sm:px-10 sm:py-12 text-center animate-fade-up">
+          <!-- 上部バッジ -->
+          <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold mb-5">
+            <span>★</span>
+            <span>全8柱のオリジナル守護神対応</span>
+          </div>
+
+          <!-- メインタイトル -->
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-slate-800 mb-4">
+            <span class="bg-gradient-to-r from-yellow-500 via-amber-500 to-amber-600 bg-clip-text text-transparent">神バズっ！守護神</span>診断
+          </h1>
+
+          <!-- サブコピー -->
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-lg mx-auto mb-8 font-medium">
+            7つの質問に直感で答えるだけ！<br>
+            あなたの性格や価値観から、天動界に座す個性豊かな8柱のうち<br class="hidden sm:inline">
+            <strong class="text-slate-700 font-extrabold">「あなたにぴったりの守護神」</strong>を導き出します。
+          </p>
+
+          <!-- 8神アイコン一覧 -->
+          <div class="max-w-lg mx-auto mb-9">
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-y-4 gap-x-2 justify-items-center">
+              ${miniIconsHtml}
+            </div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-white font-black text-base shadow-lg shadow-amber-300/60 hover:shadow-amber-400/70 transition-all active:scale-95 flex items-center justify-center gap-2">
+              <span>診断をスタート！</span>
+              <span class="text-lg">→</span>
+            </button>
+
+            <button onclick="openEncyclopedia()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-amber-50/90 hover:bg-amber-100/80 text-amber-800 font-bold text-sm border border-amber-200/80 transition-all active:scale-95 flex items-center justify-center gap-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <span>8柱のプロフィールを見る</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 質問画面 ---
+    function renderQuizScreen() {
+      const qData = QUESTIONS[currentQuestionIndex];
+      const progress = Math.round(((currentQuestionIndex + 1) / QUESTIONS.length) * 100);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const optionsHtml = qData.options.map((opt, idx) => `
+        <button onclick="selectOption(${idx})" class="w-full text-left p-4 sm:p-5 rounded-2xl bg-white hover:bg-amber-50/90 border-2 border-slate-100 hover:border-amber-400 shadow-sm hover:shadow-md transition-all duration-150 flex items-center gap-3.5 sm:gap-4 group active:scale-[0.99]">
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 group-hover:bg-amber-500 text-amber-600 group-hover:text-white font-black text-xs sm:text-sm flex items-center justify-center shrink-0 transition-colors border border-amber-200/80 group-hover:border-amber-500">
+            ${letters[idx]}
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-slate-900 leading-relaxed">
+            ${opt.label}
+          </span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="bg-white/95 backdrop-blur-md rounded-[2rem] shadow-xl shadow-amber-200/60 border border-amber-100 p-5 sm:p-9 animate-fade-up">
+          <!-- 進捗ヘッダー -->
+          <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+            <span class="text-amber-600 tracking-wider">QUESTION ${currentQuestionIndex + 1} / ${QUESTIONS.length}</span>
+            <span class="text-slate-400">${progress}%</span>
+          </div>
+
+          <!-- プログレスバー -->
+          <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden mb-7">
+            <div class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+          </div>
+
+          <!-- 質問文 -->
+          <h2 class="text-lg sm:text-2xl font-black text-slate-800 leading-snug mb-6">
+            ${qData.q}
+          </h2>
+
+          <!-- 4択リスト -->
+          <div class="space-y-3 mb-7">
+            ${optionsHtml}
+          </div>
+
+          <!-- 下部ナビゲーション -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+            <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-amber-600 font-bold transition-colors py-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <span>トップへ戻る</span>
+            </button>
+            <span class="text-amber-600/80 font-bold">直感で選んでね！</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 結果画面 ---
+    function renderResultScreen() {
+      const god = topGuardian;
+      const runner = runnerUpGuardian;
+
+      const godPortraitHtml = renderGuardianAvatar(god, 'scale-125');
+
+      const influencerIconHtml = `<div class="w-full h-full flex items-center justify-center text-amber-600">${god.influencer.svg}</div>`;
+
+      const runnerAvatarHtml = renderGuardianAvatar(runner, 'scale-75');
+
+      const tagsHtml = god.tags.map(tag => `
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+          ${tag}
+        </span>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-[2rem] shadow-xl shadow-amber-200/70 border border-amber-100 overflow-hidden animate-fade-up">
+          <!-- 守護神テーマカラーのトップバナー -->
+          <div class="pt-7 pb-20 px-5 text-center text-white relative" style="background: linear-gradient(135deg, ${god.color} 0%, ${god.color}dd 100%);">
+            <div class="inline-block px-4 py-1 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-black tracking-widest uppercase mb-2">
+              YOUR DESTINY GUARDIAN
+            </div>
+            <h2 class="text-lg sm:text-xl font-black tracking-wide drop-shadow-sm">
+              あなたにぴったりの守護神は...
+            </h2>
+          </div>
+
+          <!-- メインコンテンツエリア -->
+          <div class="px-5 sm:px-8 pb-8 -mt-14 relative">
+            <!-- 守護神立ち絵・アイコン枠 -->
+            <div class="flex flex-col items-center">
+              <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl border-4 border-white shadow-lg overflow-hidden" style="background-color: ${god.color};">
+                ${godPortraitHtml}
+              </div>
+
+              <!-- キャッチコピーピル -->
+              <div class="mt-4 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border" style="background-color: ${god.lightBg}; color: ${god.color}; border-color: ${god.borderCol};">
+                ${god.catchphrase}
+              </div>
+
+              <!-- 守護神名＆英語表記 -->
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mt-3 tracking-tight">
+                ${god.name}
+              </h1>
+              <p class="text-xs font-extrabold tracking-widest text-slate-400 uppercase mt-0.5">
+                ${god.enName}
+              </p>
+
+              <!-- 担当インフルエンサーステータスカード -->
+              <div class="mt-4 inline-flex items-center gap-3.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-yellow-50 to-amber-50 border border-amber-200/80 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-amber-200 shadow-inner overflow-hidden shrink-0">
+                  ${influencerIconHtml}
+                </div>
+                <div class="text-left">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500 text-white">担当インフルエンサー</span>
+                    <span class="text-sm font-black text-slate-800">${god.influencer.name}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 font-medium mt-0.5">${god.influencer.title}</p>
+                </div>
+              </div>
+
+              <!-- ハッシュタグ -->
+              <div class="flex flex-wrap justify-center gap-1.5 mt-4">
+                ${tagsHtml}
+              </div>
+            </div>
+
+            <!-- 詳細セクション群 -->
+            <div class="mt-7 space-y-4">
+              <!-- ① 天動界での活動内容 -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                <h3 class="text-xs sm:text-sm font-black text-amber-800 flex items-center gap-2 mb-2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true">
+                    <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                  </svg>
+                  <span>天動界での活動内容</span>
+                </h3>
+                <div class="inline-block px-2.5 py-0.5 rounded-md bg-white text-amber-700 border border-amber-200 text-xs font-extrabold mb-2">
+                  ${god.activityTitle}
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                  ${god.activity}
+                </p>
+              </div>
+
+              <!-- ② 守護神紹介（性格・特徴） -->
+              <div class="p-4 sm:p-5 rounded-2xl border" style="background-color: ${god.lightBg}; border-color: ${god.borderCol};">
+                <h3 class="text-xs sm:text-sm font-black flex items-center gap-2 mb-2" style="color: ${god.color};">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <circle cx="8" cy="12" r="2"/>
+                    <path d="M14 9h4"/>
+                    <path d="M14 13h4"/>
+                    <path d="M8 16h8"/>
+                  </svg>
+                  <span>守護神紹介（性格・特徴）</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                  ${god.personality}
+                </p>
+              </div>
+
+              <!-- ③ あなたとの相性・守護ポイント -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <h3 class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2 mb-2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                  <span>あなたとの相性・守護神ご加護ポイント</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                  ${god.compatibility}
+                </p>
+              </div>
+
+              <!-- ④ サブ守護神（2番目） -->
+              <div class="p-3.5 sm:p-4 rounded-2xl border-2 border-dashed border-amber-200 bg-white flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow-sm" style="background-color: ${runner.color};">
+                  ${runnerAvatarHtml}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] font-bold text-slate-400">
+                    2番目に相性がいい「サブ守護神」
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-x-2 mt-0.5">
+                    <span class="text-sm font-black text-slate-800">${runner.name}</span>
+                    <span class="text-xs text-slate-500 truncate">（${runner.catchphrase}）</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 下部シェア・リトライボタン -->
+            <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="copyResultText()" class="w-full py-3.5 px-5 rounded-2xl text-white font-black text-sm shadow-md hover:opacity-95 transition-all active:scale-95 flex items-center justify-center gap-2" style="background-color: ${god.color};">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>診断結果をコピーする</span>
+              </button>
+
+              <button onclick="goHome()" class="w-full py-3.5 px-5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm border border-amber-200 transition-all active:scale-95 flex items-center justify-center gap-2">
+                <span>↻</span>
+                <span>もう一度診断する</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 7. 全8神図鑑モーダル
+    // ==========================================
+    function openEncyclopedia() {
+      renderEncyclopediaList();
+      const modal = document.getElementById('encyclopedia-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEncyclopedia() {
+      const modal = document.getElementById('encyclopedia-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 背景クリックでモーダルを閉じる
+    document.getElementById('encyclopedia-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeEncyclopedia();
+      }
+    });
+
+    function renderEncyclopediaList() {
+      const listEl = document.getElementById('encyclopedia-list');
+      listEl.innerHTML = GUARDIANS.map(god => {
+        const godBoxHtml = renderGuardianAvatar(god);
+
+        const infBoxHtml = `<div class="w-full h-full flex items-center justify-center text-amber-600">${god.influencer.svg}</div>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border shadow-sm transition-all" style="border-color: ${god.borderCol};">
+            <div class="flex flex-col sm:flex-row items-start gap-4">
+              <!-- 左カラム：守護神立ち絵枠 & 担当インフルエンサーアイコン枠 -->
+              <div class="flex sm:flex-col items-start sm:items-center gap-3 shrink-0">
+                <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-sm shrink-0" style="background-color: ${god.color};">
+                  ${godBoxHtml}
+                </div>
+
+                <!-- 担当インフルエンサーミニ枠 -->
+                <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="w-7 h-7 rounded-lg bg-white border border-amber-200 overflow-hidden shrink-0">
+                    ${infBoxHtml}
+                  </div>
+                  <div class="text-left leading-tight">
+                    <div class="text-[9px] font-extrabold text-amber-600">担当インフルエンサー</div>
+                    <div class="text-[11px] font-black text-slate-700">${god.influencer.name}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右カラム：プロフィール・性格・活動内容 -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-white text-xs font-black" style="background-color: ${god.color};">
+                    No.${god.no}
+                  </span>
+                  <h3 class="text-base sm:text-lg font-black text-slate-800">
+                    ${god.name}
+                  </h3>
+                </div>
+
+                <p class="text-xs font-extrabold mb-2" style="color: ${god.color};">
+                  ${god.catchphrase}
+                </p>
+
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  ${god.personality}
+                </p>
+
+                <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-100 text-xs text-slate-700 leading-relaxed">
+                  <span class="font-extrabold text-amber-700 inline-flex items-center gap-1 align-middle mr-0.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg><span>天動界での活動内容：</span></span>${god.activity}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 8. クリップボードコピー & トースト通知
+    // ==========================================
+    function copyResultText() {
+      if (!topGuardian) return;
+      const text = [
+        `【神バズっ！守護神診断】`,
+        `私にぴったりの守護神は…`,
+        `『${topGuardian.name}』（担当インフルエンサー：${topGuardian.influencer.name}）`,
+        `「${topGuardian.catchphrase}」`,
+        `天動界での活動内容：${topGuardian.activityTitle}`,
+        `サブ守護神：${runnerUpGuardian.name}`,
+        `#神バズっ守護神診断`
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('診断結果をクリップボードにコピーしました！');
+      } catch (err) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg><span>${msg}</span>`;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    // 初期描画
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentScreen();
+    });
+  </script>
+</body>
+</html>
